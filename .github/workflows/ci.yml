@@ -3,11 +3,14 @@
 # ⚙️  COMO FUNCIONA: a cada push na main e a cada pull request, uma máquina do
 #     GitHub baixa o código e roda, em ordem:
 #       1. npm ci              instala as dependências exatas do package-lock
-#       2. tsc --noEmit        confere os tipos do TypeScript (modo estrito)
+#                              (sem rodar scripts de terceiros: --ignore-scripts)
+#       2. typecheck           confere os tipos do TypeScript (modo estrito)
 #       3. next lint           ESLint
 #       4. test:cobertura      os testes + a meta 75% backend / 25% frontend
 #       5. SonarCloud          análise estática de código e segurança
 #     Qualquer passo que falhe deixa o pipeline VERMELHO (o PR mostra ❌).
+#     Segurança da cadeia de suprimentos (apontado pelo SonarCloud): cada ação do
+#     GitHub está fixada pelo SHA do commit, e nada é baixado sob demanda (sem npx).
 # 🎓 NA BANCA: este é o CI (qualidade a cada mudança). A ENTREGA (CD) é o AWS
 #     Amplify: ao chegar código na main, ele roda os testes de novo, aplica as
 #     migrações no RDS e publica (amplify.yml). Teste falhou = não publica.
@@ -32,20 +35,23 @@ jobs:
     env:
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0 # histórico completo: o Sonar usa para saber o "código novo"
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
           cache: npm
 
-      - name: Instalar dependências
-        run: npm ci
+      - name: Instalar dependências (sem scripts de terceiros)
+        run: npm ci --ignore-scripts
+
+      - name: Gerar o cliente do Prisma
+        run: npm run prisma:generate
 
       - name: TypeScript (0 erros)
-        run: npx tsc --noEmit
+        run: npm run typecheck
 
       - name: ESLint
         run: npm run lint
@@ -55,7 +61,7 @@ jobs:
 
       - name: Guardar o relatório de cobertura
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: cobertura
           path: coverage/
@@ -64,6 +70,6 @@ jobs:
       # Só roda quando o segredo SONAR_TOKEN existe no repositório.
       - name: SonarCloud (análise estática e segurança)
         if: env.SONAR_TOKEN != ''
-        uses: SonarSource/sonarqube-scan-action@v5
+        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

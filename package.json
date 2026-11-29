@@ -7,6 +7,8 @@
     "build": "prisma generate && prisma migrate deploy && next build",
     "start": "next start",
     "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "prisma:generate": "prisma generate",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:cobertura": "vitest run --coverage && node scripts/cobertura-camadas.mjs",
