@@ -28,6 +28,9 @@ const RF = {
   "src/lib/status.test.ts": "RF05 (etapas do pedido)",
   "src/lib/maisPedido.test.ts": "RF01 (selo 'Mais pedido')",
   "src/lib/categorias.test.ts": "RF01 (linhas de produto e menu)",
+  "src/components/BotaoPedir.test.tsx": "RF02 (tela): quantidade, total, WhatsApp e registro sem preço",
+  "src/components/vitrine.test.tsx": "RF01 (tela): vitrine, home e sobre só com produtos ativos",
+  "src/app/(site)/crm/login/page.test.tsx": "RF03 (tela): login, erro e proteção contra open redirect",
 };
 
 const rel = (f) => path.relative(raiz, f).replace(/\\/g, "/");
@@ -59,7 +62,7 @@ if (cob) {
     md += `| \`${rel(f)}\` | ${v.lines.pct}% | ${v.functions.pct}% | ${v.branches.pct}% |\n`;
   }
   md += `| **Total** | **${cob.total.lines.pct}%** | **${cob.total.functions.pct}%** | **${cob.total.branches.pct}%** |\n`;
-  md += `\n> \`src/painel/nucleo.ts\` e \`telas.ts\` são a interface do painel (cliques e telas): são cobertos pelo **teste de ponta a ponta** no navegador (login → 5 telas → regra do pedido → excluir cliente → celular), não por teste unitário.\n`;
+  md += `\n> Meta da linha Web Apps: **75% no backend e 25% no frontend**, conferida por \`npm run test:cobertura\` (\`scripts/cobertura-camadas.mjs\`), que também roda no GitHub Actions. \`src/painel/nucleo.ts\` e \`telas.ts\` (cliques do painel) são cobertos pelo **teste de ponta a ponta** no navegador.\n`;
 }
 
 md += `\n## Todos os testes\n`;

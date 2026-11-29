@@ -126,7 +126,9 @@ npm test                 # roda todos os testes (Vitest)
 npm run test:cobertura   # mostra quanto do código os testes exercitam (abre coverage/index.html)
 ```
 
-São 162 testes em 13 arquivos, cada um ao lado do código que testa (`*.test.ts`).
+São 186 testes em 16 arquivos, cada um ao lado do código que testa (`*.test.ts` / `*.test.tsx`).
+`npm run test:cobertura` também confere a meta da linha Web Apps: **75% no backend e 25% no frontend**
+(hoje: backend 92,4% · frontend 58,6%, contando todo o `src`).
 O registro completo (cada teste + requisito + cobertura) está em `RELATORIO-DE-TESTES.md`
 (`npm run test:relatorio` gera de novo):
 
@@ -143,10 +145,23 @@ O registro completo (cada teste + requisito + cobertura) está em `RELATORIO-DE-
 | Utilitários: XSS, telefone, datas | `src/painel/util.test.ts` |
 | Catálogo: as 22 fotos e notas existem | `prisma/catalogo.test.ts` |
 | Etapas do pedido, "mais pedido", linhas de produto | `src/lib/status.test.ts`, `src/lib/maisPedido.test.ts`, `src/lib/categorias.test.ts` |
+| Tela do botão de pedido: quantidade, total, WhatsApp, registro sem preço | `src/components/BotaoPedir.test.tsx` |
+| Telas da vitrine, home e sobre: só produtos ativos, selo, links | `src/components/vitrine.test.tsx` |
+| Tela de login: NextAuth, senha errada, proteção contra open redirect | `src/app/(site)/crm/login/page.test.tsx` |
 
 O banco é **simulado** nos testes (não precisa de PostgreSQL rodando) e o
 **deploy roda os testes antes do build** (`amplify.yml`): se algum falhar, a
 versão nova não vai para o ar.
+
+## Qualidade e operação (núcleo comum de engenharia)
+
+| Item | Ferramenta | Onde |
+|---|---|---|
+| **CI** | GitHub Actions: tipos (`tsc`), ESLint, testes + meta de cobertura, SonarCloud — a cada push e PR | `.github/workflows/ci.yml` |
+| **CD** | AWS Amplify: testes → `prisma migrate deploy` → `next build` → publica | `amplify.yml` |
+| **Análise estática e segurança** | SonarCloud | `sonar-project.properties` · https://sonarcloud.io/project/overview?id=ederd3v_projet_tcc |
+| **Monitoramento** | Grafana Cloud lendo o CloudWatch (Amplify: requisições, tempo de resposta, erros 4xx/5xx; RDS: CPU e conexões) | painel "Maruim — produção (Amplify + RDS)" |
+| **Documentação** | Wiki do GitHub (arquitetura C4, requisitos, casos de uso, deploy) + `GUIA-DA-BANCA.md` | https://github.com/ederd3v/projet_tcc/wiki |
 
 ## Rodando no computador
 

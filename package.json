@@ -9,7 +9,7 @@
     "lint": "next lint",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:cobertura": "vitest run --coverage",
+    "test:cobertura": "vitest run --coverage && node scripts/cobertura-camadas.mjs",
     "postinstall": "prisma generate",
     "test:relatorio": "vitest run --reporter=json --outputFile=relatorios/testes.json && vitest run --coverage --coverage.reporter=json-summary --coverage.reporter=text && node scripts/relatorio-testes.mjs"
   },

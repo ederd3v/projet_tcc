@@ -1,0 +1,69 @@
+# ──────────────────────────────────────────────────────────────────────
+# 📘 O QUE É: o pipeline de INTEGRAÇÃO CONTÍNUA (CI) no GitHub Actions.
+# ⚙️  COMO FUNCIONA: a cada push na main e a cada pull request, uma máquina do
+#     GitHub baixa o código e roda, em ordem:
+#       1. npm ci              instala as dependências exatas do package-lock
+#       2. tsc --noEmit        confere os tipos do TypeScript (modo estrito)
+#       3. next lint           ESLint
+#       4. test:cobertura      os testes + a meta 75% backend / 25% frontend
+#       5. SonarCloud          análise estática de código e segurança
+#     Qualquer passo que falhe deixa o pipeline VERMELHO (o PR mostra ❌).
+# 🎓 NA BANCA: este é o CI (qualidade a cada mudança). A ENTREGA (CD) é o AWS
+#     Amplify: ao chegar código na main, ele roda os testes de novo, aplica as
+#     migrações no RDS e publica (amplify.yml). Teste falhou = não publica.
+# ──────────────────────────────────────────────────────────────────────
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch: # botão "Run workflow" para rodar na mão
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  qualidade:
+    name: Tipos, lint, testes e SonarCloud
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # histórico completo: o Sonar usa para saber o "código novo"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: TypeScript (0 erros)
+        run: npx tsc --noEmit
+
+      - name: ESLint
+        run: npm run lint
+
+      - name: Testes + meta de cobertura (75% backend / 25% frontend)
+        run: npm run test:cobertura
+
+      - name: Guardar o relatório de cobertura
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cobertura
+          path: coverage/
+          retention-days: 14
+
+      # Só roda quando o segredo SONAR_TOKEN existe no repositório.
+      - name: SonarCloud (análise estática e segurança)
+        if: env.SONAR_TOKEN != ''
+        uses: SonarSource/sonarqube-scan-action@v5
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

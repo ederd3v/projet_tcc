@@ -1,8 +1,8 @@
 # 🧪 Relatório de testes automáticos — Bebidas Maruim
 
-- **Gerado em:** 27/11/2026, 09:27:51 (horário de Brasília)
+- **Gerado em:** 29/11/2026, 12:45:39 (horário de Brasília)
 - **Ferramenta:** Vitest · banco **simulado** (os testes não precisam de PostgreSQL)
-- **Resultado:** **162 de 162 testes passaram** · 0 falharam · 13 arquivos
+- **Resultado:** **186 de 186 testes passaram** · 0 falharam · 16 arquivos
 - **Como gerar de novo:** `npm run test:relatorio` (VS Code → Executar Tarefa → 🧪 Relatório de testes)
 - **No deploy:** o `amplify.yml` roda `npm test` antes do build — se um teste falhar, a versão nova não vai para o ar.
 
@@ -11,8 +11,11 @@
 | Arquivo de teste | Requisito coberto | Testes | Resultado |
 |---|---|---|---|
 | `prisma/catalogo.test.ts` | RF01 (catálogo: fotos, notas, preços) | 50 | ✅ 50/50 |
+| `src/app/(site)/crm/login/page.test.tsx` | RF03 (tela): login, erro e proteção contra open redirect | 8 | ✅ 8/8 |
 | `src/app/api/crm/estado/route.test.ts` | RF04–RF07 + RF05 no servidor | 11 | ✅ 11/11 |
 | `src/app/api/pedido-do-site/route.test.ts` | RF02 + segurança (preço do banco) | 12 | ✅ 12/12 |
+| `src/components/BotaoPedir.test.tsx` | RF02 (tela): quantidade, total, WhatsApp e registro sem preço | 6 | ✅ 6/6 |
+| `src/components/vitrine.test.tsx` | RF01 (tela): vitrine, home e sobre só com produtos ativos | 10 | ✅ 10/10 |
 | `src/lib/auth.test.ts` | RF03 / RNF03 (login do dono) | 8 | ✅ 8/8 |
 | `src/lib/categorias.test.ts` | RF01 (linhas de produto e menu) | 3 | ✅ 3/3 |
 | `src/lib/maisPedido.test.ts` | RF01 (selo 'Mais pedido') | 4 | ✅ 4/4 |
@@ -28,9 +31,40 @@
 
 | Arquivo | Linhas | Funções | Ramificações |
 |---|---|---|---|
+| `src/middleware.ts` | 100% | 100% | 100% |
+| `src/app/layout.tsx` | 0% | 100% | 100% |
+| `src/app/(site)/layout.tsx` | 0% | 100% | 100% |
+| `src/app/(site)/page.tsx` | 100% | 100% | 81.81% |
+| `src/app/(site)/contato/page.tsx` | 0% | 0% | 0% |
+| `src/app/(site)/crm/login/page.tsx` | 92.5% | 83.33% | 93.33% |
+| `src/app/(site)/ice/page.tsx` | 100% | 100% | 100% |
+| `src/app/(site)/kombuchas/page.tsx` | 100% | 100% | 100% |
+| `src/app/(site)/lab/page.tsx` | 0% | 100% | 100% |
+| `src/app/(site)/licores/page.tsx` | 100% | 100% | 100% |
+| `src/app/(site)/sobre/page.tsx` | 100% | 100% | 100% |
 | `src/app/api/auth/[...nextauth]/route.ts` | 0% | 0% | 0% |
 | `src/app/api/crm/estado/route.ts` | 92.07% | 100% | 69.04% |
 | `src/app/api/pedido-do-site/route.ts` | 100% | 100% | 87.5% |
+| `src/app/painel/layout.tsx` | 0% | 100% | 100% |
+| `src/app/painel/page.tsx` | 0% | 100% | 100% |
+| `src/components/BotaoPedir.tsx` | 100% | 100% | 88.88% |
+| `src/components/BotaoTema.tsx` | 65.62% | 50% | 40% |
+| `src/components/CardDestaque.tsx` | 100% | 100% | 100% |
+| `src/components/CategoryPage.tsx` | 100% | 100% | 100% |
+| `src/components/FaixaRodape.tsx` | 97.36% | 75% | 41.66% |
+| `src/components/Footer.tsx` | 91.3% | 100% | 60% |
+| `src/components/FotoComNotas.tsx` | 52.38% | 50% | 42.85% |
+| `src/components/Header.tsx` | 98.93% | 100% | 81.25% |
+| `src/components/Hero.tsx` | 100% | 100% | 100% |
+| `src/components/IconeWhatsApp.tsx` | 100% | 100% | 100% |
+| `src/components/Marquee.tsx` | 100% | 100% | 100% |
+| `src/components/ProductCard.tsx` | 100% | 100% | 100% |
+| `src/components/Revela.tsx` | 74.19% | 50% | 42.85% |
+| `src/components/SecaoContato.tsx` | 100% | 100% | 100% |
+| `src/components/SecaoTitulo.tsx` | 100% | 100% | 85.71% |
+| `src/components/SeloMaruim.tsx` | 100% | 100% | 100% |
+| `src/components/WhatsFlutuante.tsx` | 100% | 100% | 80% |
+| `src/components/lab/LabDemos.tsx` | 0% | 100% | 100% |
 | `src/lib/auth.ts` | 100% | 100% | 100% |
 | `src/lib/categorias.ts` | 100% | 100% | 100% |
 | `src/lib/maisPedido.ts` | 100% | 100% | 80% |
@@ -39,14 +73,14 @@
 | `src/lib/regrasPedido.ts` | 100% | 100% | 100% |
 | `src/lib/status.ts` | 100% | 100% | 100% |
 | `src/lib/whatsapp.ts` | 100% | 100% | 100% |
-| `src/painel/dados.ts` | 98.39% | 95.65% | 94.44% |
+| `src/painel/dados.ts` | 98.39% | 95.65% | 93.51% |
 | `src/painel/graficos.ts` | 81.15% | 60.71% | 73% |
 | `src/painel/nucleo.ts` | 0% | 100% | 100% |
 | `src/painel/telas.ts` | 0% | 100% | 100% |
 | `src/painel/util.ts` | 91.66% | 91.66% | 89.28% |
-| **Total** | **53.35%** | **82.92%** | **85.07%** |
+| **Total** | **62.84%** | **84.78%** | **82.86%** |
 
-> `src/painel/nucleo.ts` e `telas.ts` são a interface do painel (cliques e telas): são cobertos pelo **teste de ponta a ponta** no navegador (login → 5 telas → regra do pedido → excluir cliente → celular), não por teste unitário.
+> Meta da linha Web Apps: **75% no backend e 25% no frontend**, conferida por `npm run test:cobertura` (`scripts/cobertura-camadas.mjs`), que também roda no GitHub Actions. `src/painel/nucleo.ts` e `telas.ts` (cliques do painel) são cobertos pelo **teste de ponta a ponta** no navegador.
 
 ## Todos os testes
 
@@ -103,6 +137,17 @@
 - ✅ notasDaFoto › funciona com .png, .jpg e caminho completo
 - ✅ notasDaFoto › produto sem nota devolve null (não quebra a tela)
 
+### `src/app/(site)/crm/login/page.test.tsx` — RF03 (tela): login, erro e proteção contra open redirect
+
+- ✅ Tela de login do painel › envia e-mail e senha ao NextAuth (provider owner-fallback), sem recarregar a página
+- ✅ Tela de login do painel › login certo leva para o painel
+- ✅ Tela de login do painel › senha errada mostra o aviso e não sai da tela
+- ✅ Tela de login do painel › respeita o callbackUrl interno (volta para onde o dono estava)
+- ✅ Tela de login do painel › ignora callbackUrl para outro site (https://site-malicioso.com) e vai para /painel
+- ✅ Tela de login do painel › ignora callbackUrl para outro site (//site-malicioso.com) e vai para /painel
+- ✅ Tela de login do painel › cada campo tem o seu rótulo ligado (acessibilidade, apontado pelo SonarCloud)
+- ✅ Tela de login do painel › sem Cognito configurado, não mostra o botão 'Entrar com Cognito'
+
 ### `src/app/api/crm/estado/route.test.ts` — RF04–RF07 + RF05 no servidor
 
 - ✅ GET /api/crm/estado › devolve produtos, clientes e pedidos no formato do painel
@@ -131,6 +176,28 @@
 - ✅ POST /api/pedido-do-site › produto desligado no CRM não pode ser pedido (404)
 - ✅ POST /api/pedido-do-site › produto inexistente: 404
 - ✅ POST /api/pedido-do-site › corpo que não é JSON: 400 (não derruba o servidor)
+
+### `src/components/BotaoPedir.test.tsx` — RF02 (tela): quantidade, total, WhatsApp e registro sem preço
+
+- ✅ BotaoPedir (tela) › abre a confirmação com nome, volume, preço e quantidade 1
+- ✅ BotaoPedir (tela) › aumenta e diminui a quantidade, recalculando o total
+- ✅ BotaoPedir (tela) › não passa de 50 unidades (mesmo limite da API)
+- ✅ BotaoPedir (tela) › ao confirmar: abre o WhatsApp com a mensagem e registra só produto e quantidade
+- ✅ BotaoPedir (tela) › se a API falhar, a venda não trava: o WhatsApp já abriu e a janela fecha
+- ✅ BotaoPedir (tela) › cancelar fecha e volta a quantidade para 1
+
+### `src/components/vitrine.test.tsx` — RF01 (tela): vitrine, home e sobre só com produtos ativos
+
+- ✅ Página de categoria (vitrine) › pede ao banco só os produtos ATIVOS da categoria, do mais barato ao mais caro
+- ✅ Página de categoria (vitrine) › mostra cada produto com nome, preço em reais e o botão de pedir
+- ✅ Página de categoria (vitrine) › marca '★ Mais pedido' só no produto mais vendido (a partir de 3 unidades)
+- ✅ Página de categoria (vitrine) › avisa quando não há produto ativo na categoria
+- ✅ Página de categoria (vitrine) › cada página consulta a sua categoria (0)
+- ✅ Página de categoria (vitrine) › cada página consulta a sua categoria (1)
+- ✅ Página de categoria (vitrine) › cada página consulta a sua categoria (2)
+- ✅ Home › busca 4 destaques ativos de cada linha e mostra os cards
+- ✅ Home › tem link para o WhatsApp e para as três linhas de produto
+- ✅ Sobre › mostra a história e o contato pelo WhatsApp
 
 ### `src/lib/auth.test.ts` — RF03 / RNF03 (login do dono)
 

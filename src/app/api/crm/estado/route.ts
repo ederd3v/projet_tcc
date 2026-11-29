@@ -158,7 +158,7 @@ export async function PUT(req: Request) {
         const desde = corpo.carregadoEm ? new Date(corpo.carregadoEm) : null;
         const idsEnviados = (corpo.pedidos ?? []).map((o) => o.id);
         const chegaramDepois =
-          desde && !isNaN(desde.getTime())
+          desde && !Number.isNaN(desde.getTime())
             ? await tx.pedido.findMany({
                 where: { clienteId: null, data: { gt: desde }, id: { notIn: idsEnviados } },
                 select: { id: true },

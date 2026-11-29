@@ -20,7 +20,7 @@ RFC pediu, onde está no código, como provar que funciona e o que mudou (e por 
    4. Associar o cliente → confirmar → abrir a ficha do cliente → **histórico** (RF06).
    5. Desligar um produto em **Produtos** → recarregar o site → ele sumiu (RF01/RF07).
 4. **Arquitetura** (seção 3 deste guia) e **onde cada requisito está** (seção 4).
-5. **Qualidade:** 162 testes automáticos rodando no deploy (registro em `RELATORIO-DE-TESTES.md`), TypeScript estrito, Lighthouse.
+5. **Qualidade:** 186 testes automáticos (backend 92,4% · frontend 58,6% de cobertura), GitHub Actions + SonarCloud a cada mudança, testes de novo no deploy, monitoramento no Grafana, TypeScript estrito, Lighthouse.
 6. **Divergências do RFC** e a justificativa de cada uma (seção 6) — mostrar, não esconder.
 
 ---
@@ -69,7 +69,9 @@ Painel: GET /api/crm/estado → o pedido aparece na coluna "Novo"
 Dono associa cliente / muda etapa → PUT /api/crm/estado → valida regras → grava
 ```
 
-**Deploy contínuo:** `git push` na `main` → Amplify roda **`npm ci` → `npm test` →
+**CI:** cada push/PR → GitHub Actions roda **tipos → lint → testes + cobertura → SonarCloud**.
+
+**Deploy contínuo (CD):** `git push` na `main` → Amplify roda **`npm ci` → `npm test` →
 `prisma migrate deploy` → `next build`** → publica. Teste falhou = não publica.
 
 ---
@@ -168,13 +170,23 @@ habilitado · upgrade automático de versões menores habilitado · criado em 10
 | Fluxo WhatsApp | mensagem correta em todos | 22/22 produtos | ✅ |
 | CRM operacional | dono usa sem ajuda | login em produção ok; falta o Jaisson usar sozinho | ⏳ |
 | Performance mobile | < 2 s / Lighthouse > 80 | Lighthouse **87**, acessibilidade **100**, SEO 100 | ✅ / ⚠️ LCP |
-| Código tipado | 100% TS sem erros | 100% TS, 0 erros, 162 testes | ✅ |
+| Código tipado | 100% TS sem erros | 100% TS, 0 erros, 186 testes | ✅ |
 
 ---
 
 ## 5. Qualidade e testes
 
-- **162 testes automáticos** (Vitest) em 13 arquivos `*.test.ts`, ao lado do código — todos passando.
+- **186 testes automáticos** (Vitest) em 16 arquivos `*.test.ts`/`*.test.tsx`, ao lado do código — todos passando.
+- **Meta da linha Web Apps (75% backend / 25% frontend):** backend **92,4%**, frontend **58,6%**, contando
+  **todo o `src`** (site, painel e APIs). `npm run test:cobertura` mostra a tabela e falha se ficar abaixo.
+- **CI no GitHub Actions** (`.github/workflows/ci.yml`): a cada push e PR roda `tsc`, ESLint, testes + meta de
+  cobertura e o **SonarCloud** (análise estática e segurança). Passo que falha = pipeline vermelho.
+- **SonarCloud:** https://sonarcloud.io/project/overview?id=ederd3v_projet_tcc — 1ª análise (29/11): Segurança **A**
+  (0 problemas), Confiabilidade **A**, Manutenibilidade **A**, 0% de duplicação. Corrigidos: rótulos do login sem
+  ligação com o campo e `isNaN` → `Number.isNaN`. Mantido de propósito: `export let estado` no painel (o estado é
+  trocado ao carregar do banco e lido por todo o painel).
+- **Monitoramento:** Grafana Cloud com o CloudWatch da AWS — requisições por minuto, tempo de resposta e erros do
+  Amplify; CPU e conexões do RDS.
   Rodar: `npm test` · VS Code → Terminal → Executar Tarefa → **🧪 Rodar testes** · aba **Testes** (ícone de frasco).
 - **Registro para a auditoria:** `RELATORIO-DE-TESTES.md` lista cada teste, o requisito do RFC que ele
   cobre e a cobertura por arquivo (gerado por `npm run test:relatorio`, com data e hora).
@@ -237,5 +249,5 @@ O RDS tem backup automático; a estrutura é recriada do zero pelas migrations
 (`prisma migrate deploy`) e o catálogo pelo `prisma/catalogo.ts`.
 
 **"Como sabem que está funcionando?"**
-162 testes rodando a cada deploy, Lighthouse medido no ar e o script
+186 testes rodando no CI e a cada deploy, SonarCloud, monitoramento no Grafana, Lighthouse medido no ar e o script
 `prisma/scripts/validar-banco.sql` conferindo a integridade do banco na AWS.

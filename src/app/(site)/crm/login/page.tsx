@@ -62,8 +62,9 @@ function LoginForm() {
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           <div>
-            <label className="text-sm text-maruim-cream">E-mail</label>
+            <label htmlFor="login-email" className="text-sm text-maruim-cream">E-mail</label>
             <input
+              id="login-email"
               type="email"
               required
               value={email}
@@ -72,8 +73,9 @@ function LoginForm() {
             />
           </div>
           <div>
-            <label className="text-sm text-maruim-cream">Senha</label>
+            <label htmlFor="login-senha" className="text-sm text-maruim-cream">Senha</label>
             <input
+              id="login-senha"
               type="password"
               required
               value={password}
