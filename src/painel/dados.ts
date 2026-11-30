@@ -142,7 +142,16 @@ function normalizarImagens(dados: Estado): Estado {
    O estado vem do banco, então o dono vê o mesmo painel no celular e no
    computador, e o site e o CRM leem a mesma verdade.
    ------------------------------------------------------------------ */
-export let estado: Estado = { versao: 3, produtos: [], clientes: [], pedidos: [] };
+/* `const`: o objeto é sempre o mesmo e só o CONTEÚDO é trocado (substituir).
+   Assim nenhum outro arquivo consegue reatribuir o estado por engano, e quem
+   guardou uma referência a ele continua vendo os dados atuais (SonarCloud). */
+export const estado: Estado = { versao: 3, produtos: [], clientes: [], pedidos: [] };
+
+/** Troca todo o conteúdo do estado, mantendo o mesmo objeto. */
+function substituir(novo: Estado): void {
+  for (const chave of Object.keys(estado)) delete (estado as Record<string, unknown>)[chave];
+  Object.assign(estado, novo);
+}
 let salvando: Promise<void> | null = null;
 let salvarDeNovo = false;
 let aoFalhar: ((e: Error) => void) | null = null;
@@ -150,7 +159,7 @@ let aoFalhar: ((e: Error) => void) | null = null;
 export async function carregar(): Promise<Estado> {
   const r = await fetch(API, { headers: { Accept: "application/json" } });
   if (!r.ok) throw new Error("HTTP " + r.status);
-  estado = normalizarImagens((await r.json()) as Estado);
+  substituir(normalizarImagens((await r.json()) as Estado));
   return estado;
 }
 
@@ -184,7 +193,7 @@ export function aoFalharSalvar(fn: (e: Error) => void): void { aoFalhar = fn; }
    ele que diz à API quais pedidos do site chegaram com o painel aberto. Sem
    ele, o próximo salvamento apagaria esses pedidos (issue #3 de volta —
    achado pelo Sidney na revisão do PR #5). */
-function trocarEstado(novo: Estado): void { estado = { ...novo, carregadoEm: estado.carregadoEm }; }
+function trocarEstado(novo: Estado): void { substituir({ ...novo, carregadoEm: estado.carregadoEm }); }
 
 export function resetar(): void { trocarEstado(gerarExemplo()); void salvar(); }
 
